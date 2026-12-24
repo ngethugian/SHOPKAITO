@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin – BF VIP SHOP</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">BF VIP SHOP ADMIN</a>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-outline btn-sm">Xem Shop</a>
+        <button id="logoutBtn" class="btn btn-danger btn-sm" style="display:none">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container section">
+    <section id="loginBox" class="card" style="max-width:420px;margin:40px auto;padding:24px">
+      <h2 style="margin-bottom:14px">Đăng nhập Quản trị</h2>
+      <form id="loginForm">
+        <div class="form-group"><label>Tài khoản</label><input id="admUser" class="input" required></div>
+        <div class="form-group"><label>Mật khẩu</label><input id="admPass" type="password" class="input" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Đăng nhập</button>
+      </form>
+    </section>
+
+    <section id="adminPanel" style="display:none">
+      <div class="stats-grid" id="admMetrics"></div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+        <button class="btn btn-outline btn-sm tab-btn" data-tab="orders">Đơn hàng</button>
+        <button class="btn btn-outline btn-sm tab-btn" data-tab="products">Tài khoản</button>
+        <button class="btn btn-outline btn-sm tab-btn" data-tab="services">Cày thuê</button>
+        <button class="btn btn-outline btn-sm tab-btn" data-tab="coupons">Mã giảm giá</button>
+        <button class="btn btn-outline btn-sm tab-btn" data-tab="banners">Banner</button>
+        <button class="btn btn-outline btn-sm tab-btn" data-tab="settings">Cấu hình & VietQR</button>
+      </div>
+
+      <div id="tab-orders" class="adm-tab"></div>
+      <div id="tab-products" class="adm-tab" style="display:none"></div>
+      <div id="tab-services" class="adm-tab" style="display:none"></div>
+      <div id="tab-coupons" class="adm-tab" style="display:none"></div>
+      <div id="tab-banners" class="adm-tab" style="display:none"></div>
+      <div id="tab-settings" class="adm-tab" style="display:none"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
