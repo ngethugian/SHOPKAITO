@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Tài Khoản – BF VIP SHOP</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="noticeBar" class="notice-bar">Đang tải kho tài khoản...</div>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo"><img id="logoImg" src="" style="display:none"><span data-brand-name>BF VIP SHOP</span></a>
+      <nav id="mainNav" class="nav">
+        <a href="index.html">Trang chủ</a>
+        <a href="boosting.html">Cày thuê</a>
+        <a href="accounts.html" class="active">Shop tài khoản</a>
+        <a href="track.html">Tra cứu đơn</a>
+      </nav>
+      <div class="header-actions">
+        <a href="admin.html" class="btn btn-outline btn-sm">Admin</a>
+        <button id="openCartBtn" class="btn btn-primary btn-sm">Giỏ hàng (<span data-cart-count>0</span>)</button>
+        <button id="hamburgerBtn" class="hamburger">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container section">
+    <h1 class="section-title" style="margin-bottom:16px">Kho Tài Khoản Game</h1>
+    <div class="filter-bar">
+      <input id="searchInput" class="input" placeholder="Tìm theo tên hoặc mã tài khoản...">
+      <select id="catFilter" class="select">
+        <option value="">Tất cả danh mục</option>
+        <option value="VIP">VIP</option>
+        <option value="Giá rẻ">Giá rẻ</option>
+        <option value="Nổi bật">Nổi bật</option>
+      </select>
+      <select id="priceFilter" class="select">
+        <option value="">Mọi mức giá</option>
+        <option value="0-200000">Dưới 200.000đ</option>
+        <option value="200000-500000">200.000đ - 500.000đ</option>
+        <option value="500000-999999999">Trên 500.000đ</option>
+      </select>
+      <select id="sortSelect" class="select">
+        <option value="newest">Mới nhất</option>
+        <option value="asc">Giá tăng dần</option>
+        <option value="desc">Giá giảm dần</option>
+      </select>
+    </div>
+    <div id="accountsGrid" class="grid-4">Đang tải...</div>
+  </main>
+
+  <!-- Dùng chung Drawer & Modal như index.html -->
+  <div id="cartBackdrop" class="drawer-backdrop">
+    <div class="drawer">
+      <div class="modal-head"><h3>Giỏ hàng</h3><button id="closeCartBtn" class="btn btn-outline btn-sm">✕</button></div>
+      <div id="cartItems"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input id="couponInput" class="input" placeholder="Mã giảm giá">
+        <button id="applyCouponBtn" class="btn btn-outline btn-sm" type="button">Áp dụng</button>
+      </div>
+      <div style="font-size:13px;border-top:1px solid var(--border);padding-top:10px;">
+        <div style="display:flex;justify-content:space-between"><span>Tạm tính:</span><b id="cartSubtotal">0đ</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Giảm giá:</span><b id="cartDiscount">0đ</b></div>
+        <div style="display:flex;justify-content:space-between;font-size:16px;color:var(--blue)"><span>Tổng cộng:</span><b id="cartTotal">0đ</b></div>
+      </div>
+      <form id="checkoutForm">
+        <div class="form-group"><label>Tên người mua *</label><input id="checkoutName" class="input" required></div>
+        <div class="form-group"><label>SĐT / Zalo / Email *</label><input id="checkoutContact" class="input" required></div>
+        <div class="form-group"><label>Ghi chú</label><textarea id="checkoutNote" class="textarea" rows="2"></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Xác nhận đặt hàng</button>
+      </form>
+    </div>
+  </div>
+  <div id="detailModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3 id="detailTitle">Chi tiết</h3><button id="closeDetailModal" class="btn btn-outline btn-sm">✕</button></div><div id="detailBody"></div></div></div>
+  <div id="checkoutModal" class="modal-backdrop"><div class="modal"><div class="modal-head"><h3>Thông tin đơn hàng</h3><button id="closeCheckoutModal" class="btn btn-outline btn-sm">✕</button></div><div id="checkoutResult"></div></div></div>
+
+  <footer class="footer"><div class="container footer-bottom">© 2026 BF VIP SHOP</div></footer>
+  <div id="toast" class="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    if (params.get("cat")) document.getElementById("catFilter").value = params.get("cat");
+
+    function renderAccounts() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("catFilter").value;
+      const priceRange = document.getElementById("priceFilter").value;
+      const sort = document.getElementById("sortSelect").value;
+
+      let list = APP.state.products.filter(p => {
+        if (q && !(`${p.name} ${p.code}`.toLowerCase().includes(q))) return false;
+        if (cat && String(p.category).toLowerCase() !== cat.toLowerCase()) return false;
+        if (priceRange) {
+          const [min, max] = priceRange.split("-").map(Number);
+          if (p.price < min || p.price > max) return false;
+        }
+        return true;
+      });
+
+      if (sort === "asc") list.sort((a, b) => a.price - b.price);
+      else if (sort === "desc") list.sort((a, b) => b.price - a.price);
+
+      document.getElementById("accountsGrid").innerHTML = list.length ? list.map(p => {
+        const img = (p.images && p.images[0]) || "https://placehold.co/400x240/0e1324/38bdf8?text=ACC";
+        return `
+          <div class="card">
+            <img class="card-thumb" src="${escapeHTML(img)}" alt="${escapeHTML(p.name)}">
+            <div class="card-body">
+              <div style="display:flex;justify-content:space-between"><span class="card-code">${escapeHTML(p.code)}</span>${statusBadge(p.status)}</div>
+              <div class="card-title">${escapeHTML(p.name)}</div>
+              <p style="color:var(--muted);font-size:12px">${escapeHTML(p.specs || "")}</p>
+              <div class="card-price">${formatVND(p.price)}</div>
+              <div class="card-actions">
+                <button class="btn btn-outline btn-sm" onclick="APP.openProductDetail('${p.id}')">Chi tiết</button>
+                <button class="btn btn-primary btn-sm" ${p.status !== "available" ? "disabled" : ""} onclick="APP.addToCart({type:'account',id:'${p.id}',code:'${escapeHTML(p.code)}',name:'${escapeHTML(p.name)}',price:${p.price}})">Mua ngay</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("") : `<p style="color:var(--muted)">Không tìm thấy tài khoản phù hợp.</p>`;
+    }
+
+    ["searchInput", "catFilter", "priceFilter", "sortSelect"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderAccounts);
+      document.getElementById(id).addEventListener("change", renderAccounts);
+    });
+    document.addEventListener("shop:ready", renderAccounts);
+  </script>
+</body>
+</html>
