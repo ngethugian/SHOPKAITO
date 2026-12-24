@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tra Cứu Đơn Hàng – BF VIP SHOP</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="noticeBar" class="notice-bar">Tra cứu đơn hàng BF VIP SHOP</div>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo"><span data-brand-name>BF VIP SHOP</span></a>
+      <nav id="mainNav" class="nav">
+        <a href="index.html">Trang chủ</a>
+        <a href="boosting.html">Cày thuê</a>
+        <a href="accounts.html">Shop tài khoản</a>
+        <a href="track.html" class="active">Tra cứu đơn</a>
+      </nav>
+      <div class="header-actions"><a href="admin.html" class="btn btn-outline btn-sm">Admin</a><button id="hamburgerBtn" class="hamburger">☰</button></div>
+    </div>
+  </header>
+
+  <main class="container section" style="max-width:720px">
+    <h1 class="section-title" style="margin-bottom:14px">Tra Cứu Đơn Hàng</h1>
+    <form id="trackForm" class="card" style="padding:20px;gap:12px">
+      <div class="form-group"><label>Mã đơn hàng *</label><input id="tCode" class="input" placeholder="VD: BF2612241234" required></div>
+      <div class="form-group"><label>SĐT / Email / Liên hệ xác minh *</label><input id="tContact" class="input" required></div>
+      <button type="submit" class="btn btn-primary">Tra cứu ngay</button>
+    </form>
+    <div id="trackResult" style="margin-top:20px"></div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.getElementById("trackForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const wrap = document.getElementById("trackResult");
+      wrap.innerHTML = "Đang tra cứu...";
+      try {
+        const res = await API.get({
+          action: "track",
+          order_code: document.getElementById("tCode").value.trim(),
+          contact: document.getElementById("tContact").value.trim()
+        });
+        const o = res.order;
+        wrap.innerHTML = `
+          <div class="card" style="padding:20px;gap:10px">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+              <h3>Mã đơn: ${escapeHTML(o.order_code)}</h3>
+              <div>${statusBadge(o.payment_status)} ${statusBadge(o.order_status)}</div>
+            </div>
+            <p style="color:var(--muted);font-size:13px">Ngày đặt: ${escapeHTML(o.created_at)}</p>
+            <div><b>Sản phẩm/Dịch vụ:</b> ${o.items.map(i => `${escapeHTML(i.name)} (x${i.qty})`).join(", ")}</div>
+            <div><b>Tổng tiền:</b> <span style="color:var(--blue);font-weight:800">${formatVND(o.total)}</span></div>
+            <div><b>Ghi chú:</b> ${escapeHTML(o.note || "Không có")}</div>
+          </div>
+        `;
+      } catch (err) {
+        wrap.innerHTML = `<div class="card" style="padding:16px;color:#f87171">${escapeHTML(err.message)}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>
